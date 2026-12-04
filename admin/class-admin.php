@@ -335,7 +335,7 @@ class Encontra_Push_Admin {
 			 * silenciou, entao o pre-prompt costuma render mais ali do que o
 			 * direto, mesmo convertendo menos por visitante que interage.
 			 */
-			'style'                  => in_array( $input['style'] ?? 'custom', array( 'custom', 'native' ), true )
+			'style'                  => in_array( $input['style'] ?? 'custom', array( 'custom', 'native', 'capture' ), true )
 				? $input['style']
 				: 'custom',
 			'delay_seconds'          => absint( $input['delay_seconds'] ?? 8 ),

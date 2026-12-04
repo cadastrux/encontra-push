@@ -162,6 +162,22 @@ class Encontra_Push_Frontend {
 					 */
 					'hintTitle' => __( 'Falta um passo para receber', 'encontra-push' ),
 					'hintBody'  => __( 'Seu navegador escondeu o pedido de permissão. Clique no ícone de sino ou de cadeado na barra de endereço e escolha "Permitir" para as notificações.', 'encontra-push' ),
+
+					/*
+					 * Secao 19.5 — modal de captura.
+					 *
+					 * Acompanha o pedido nativo que acabou de abrir. A janela
+					 * do navegador nasce longe de onde a pessoa estava
+					 * lendo — no alto, colada ao endereco — e quem nao a
+					 * percebe simplesmente volta ao texto. O cartao leva o
+					 * olho ate la e diz o que clicar.
+					 *
+					 * Diferente da dica acima, que so aparece quando o pedido
+					 * NAO abriu: aquela manda procurar o icone; esta aponta
+					 * para a janela que esta na tela agora.
+					 */
+					'captureTitle' => __( 'Confirme no navegador', 'encontra-push' ),
+					'captureBody'  => __( 'Clique em "Permitir" no aviso do navegador, perto do endereço do site, para receber as notificações.', 'encontra-push' ),
 				),
 			)
 		);

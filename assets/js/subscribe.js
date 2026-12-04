@@ -452,7 +452,60 @@
      * ícone do navegador. Um botão aqui só criaria um beco dentro do beco.
      */
     function mostrarDicaDaBarra() {
-        if (document.querySelector('.ep-hint')) return;
+        var textos = config.i18n || {};
+
+        return desenharSeta({
+            titulo: textos.hintTitle || 'Falta um passo para receber',
+            corpo: textos.hintBody
+                || 'Seu navegador escondeu o pedido de permissão. Clique no ícone de sino ou de cadeado na barra de endereço e escolha "Permitir" para as notificações.',
+            segundos: 15,
+        });
+    }
+
+    /**
+     * Modal de captura: acompanha o pedido nativo que ACABOU de abrir.
+     *
+     * Mesma peça do aviso acima, outro momento e outro recado — e a diferença
+     * entre os dois é toda a razão de existirem:
+     *
+     *   dica     o navegador ESCONDEU o pedido. O recado manda procurar o
+     *            ícone na barra de endereço, porque não ha janela para
+     *            confirmar.
+     *   captura  o pedido ABRIU agora. O recado aponta para ele e diz o que
+     *            clicar, porque a janela do navegador aparece longe de onde a
+     *            pessoa estava olhando — no alto, colada ao endereço — e
+     *            quem não a percebe simplesmente volta a ler.
+     *
+     * Não tem botão de aceitar, pela mesma razão do outro: nenhum clique
+     * nosso responde ao pedido do navegador. Quem responde é o "Permitir"
+     * dele, e o nosso papel é só levar o olho até lá.
+     */
+    function mostrarCapturaDoNativo() {
+        var textos = config.i18n || {};
+
+        return desenharSeta({
+            titulo: textos.captureTitle || 'Confirme no navegador',
+            corpo: textos.captureBody
+                || 'Clique em "Permitir" no aviso do navegador, perto do endereço do site, para receber as notificações.',
+            // Mais curto que a dica: ou a pessoa responde ao pedido do
+            // navegador agora, ou ele proprio some e o cartao vira enfeite.
+            segundos: 12,
+        });
+    }
+
+    /**
+     * O cartão com a seta apontando para cima, para o aviso do navegador.
+     *
+     * A seta aponta para fora da página de propósito. Uma página não pode
+     * desenhar sobre a barra do navegador — então o mais perto que dá de
+     * "apontar para o Permitir" é encostar no alto da tela, do lado onde o
+     * aviso nasce, e deixar a seta fazer o resto.
+     *
+     * @param {{titulo: string, corpo: string, segundos: number}} opcoes
+     * @return {?Element} o cartão, ou null se já havia um na tela.
+     */
+    function desenharSeta(opcoes) {
+        if (document.querySelector('.ep-hint')) return null;
 
         var appearance = appearanceConfig();
         var prompt = promptConfig();
@@ -474,12 +527,11 @@
 
         var title = document.createElement('p');
         title.className = 'ep-prompt__title';
-        title.textContent = textos.hintTitle || 'Falta um passo para receber';
+        title.textContent = opcoes.titulo;
 
         var body = document.createElement('p');
         body.className = 'ep-prompt__body';
-        body.textContent = textos.hintBody
-            || 'Seu navegador escondeu o pedido de permissão. Clique no ícone de sino ou de cadeado na barra de endereço e escolha "Permitir" para as notificações.';
+        body.textContent = opcoes.corpo;
 
         content.appendChild(title);
         content.appendChild(body);
@@ -505,7 +557,9 @@
         // Some sozinho: o recado e curto e a pessoa esta lendo outra coisa.
         setTimeout(function () {
             fecharDica(root);
-        }, 15000);
+        }, Math.max(1, opcoes.segundos || 15) * 1000);
+
+        return root;
     }
 
     function fecharDica(root) {
@@ -1000,11 +1054,14 @@
          * Os dois estilos resolvem o mesmo problema — de onde vem o clique —
          * por caminhos diferentes:
          *
-         *   custom  o clique é no botão do nosso pré-prompt;
-         *   native  o clique é o próximo que o visitante der na página.
+         *   custom   o clique é no botão do nosso pré-prompt;
+         *   native   o clique é o próximo que o visitante der na página;
+         *   capture  idem, e um cartão aponta para o aviso do navegador.
          */
-        if (promptConfig().style === 'native') {
-            aguardarGesto();
+        var style = promptConfig().style;
+
+        if (style === 'native' || style === 'capture') {
+            aguardarGesto(style === 'capture');
 
             return;
         }
@@ -1024,7 +1081,11 @@
      * sem clicar em nada nunca é perguntado. Troca-se alcance por conversão de
      * quem interage — e por isso o padrão continua sendo o pré-prompt.
      */
-    function aguardarGesto() {
+    /**
+     * @param {boolean} [comCaptura] Mostrar o cartão com a seta junto do
+     *        pedido nativo, apontando para o "Permitir" do navegador.
+     */
+    function aguardarGesto(comCaptura) {
         /*
          * Nem todo evento de entrada serve: o navegador só considera "gesto do
          * usuário" uma lista fechada, e ela trata mouse e toque de formas
@@ -1075,7 +1136,30 @@
             soltar();
 
             log('gesto do visitante recebido (' + (event && event.type) + '); abrindo o pedido do navegador.');
-            requestPermission();
+
+            /*
+             * O cartão vai ANTES do pedido, e isso importa duas vezes.
+             *
+             * Desenhar um elemento não gasta a ativação do gesto — quem
+             * gastaria seria esperar por uma promessa antes de pedir. E o
+             * cartão precisa já estar na tela quando a janela do navegador
+             * abrir: aparecer depois dela seria chegar atrasado na única
+             * fração de segundo em que o visitante decide se olha ou ignora.
+             */
+            var cartao = comCaptura ? mostrarCapturaDoNativo() : null;
+
+            var pedido = requestPermission({ dica: ! comCaptura });
+
+            /*
+             * Respondeu ao navegador: o cartão perdeu a função. Deixá-lo até
+             * o tempo acabar o transformaria num aviso pedindo um clique que
+             * a pessoa acabou de dar.
+             */
+            if (cartao && pedido && typeof pedido.then === 'function') {
+                pedido.then(function () {
+                    fecharDica(cartao);
+                });
+            }
         }
 
         eventos.forEach(function (nome) {

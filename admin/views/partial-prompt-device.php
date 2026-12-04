@@ -54,6 +54,9 @@ defined( 'ABSPATH' ) || exit;
 				<option value="native" <?php selected( $ep_p['style'] ?? 'custom', 'native' ); ?>>
 					<?php esc_html_e( 'Direto o pedido do navegador', 'encontra-push' ); ?>
 				</option>
+				<option value="capture" <?php selected( $ep_p['style'] ?? 'custom', 'capture' ); ?>>
+					<?php esc_html_e( 'Direto, com modal de captura apontando para o "Permitir"', 'encontra-push' ); ?>
+				</option>
 			</select>
 			<p class="description">
 				<?php esc_html_e( 'Com o pré-prompt, o site pergunta antes e só chama o navegador depois do clique — quem recusa pode ser perguntado outra vez. Direto converte mais, mas quem recusar bloqueia o domínio e não há como pedir de novo.', 'encontra-push' ); ?>
@@ -64,6 +67,10 @@ defined( 'ABSPATH' ) || exit;
 			</p>
 			<p class="description">
 				<?php esc_html_e( 'A troca: quem ler a página inteira sem encostar em nada nunca é perguntado. O pré-prompt convida todo mundo; o Direto converte melhor quem interage, e por isso o padrão continua sendo o pré-prompt. Nos modos seletor CSS e manual os dois estilos se comportam igual, porque ali o clique do visitante já é o gesto.', 'encontra-push' ); ?>
+			</p>
+			<p class="description">
+				<strong><?php esc_html_e( 'Modal de captura', 'encontra-push' ); ?></strong>
+				<?php esc_html_e( 'é o Direto com uma ajuda: junto do pedido, um cartão do site aparece no alto da tela com uma seta apontando para o aviso do navegador, dizendo o que clicar. Serve porque a janela do navegador nasce longe de onde a pessoa estava lendo, e quem não a percebe volta ao texto sem responder. O cartão some sozinho quando ela responde.', 'encontra-push' ); ?>
 			</p>
 		</td>
 	</tr>
