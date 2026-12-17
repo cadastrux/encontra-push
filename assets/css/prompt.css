@@ -688,7 +688,7 @@
    se os dois existirem por engano, o convite continue clicavel por cima.
    ------------------------------------------------------------------------ */
 
-.ep-seta {
+.ep-seta--celular {
     position: fixed;
     inset: 0;
     z-index: 2147482000;
@@ -707,6 +707,8 @@
 
 .ep-seta--visivel { opacity: 1; }
 
+.ep-seta { opacity: 0; transition: opacity 0.22s ease; }
+
 /*
    A seta encosta no alto, apontando para fora da pagina — para o aviso do
    navegador, que a pagina nao pode desenhar nem alcancar.
@@ -722,31 +724,48 @@
    girado tem um so, e e o mesmo truque que o aviso pequeno desta folha ja usa.
 */
 .ep-seta__chevron {
-    width: 62px;
-    height: 62px;
-    margin-top: 8vh;
+    /*
+     * 34px de lado viram ~48px de caixa depois do giro de 45 graus — e e a
+     * caixa que se ve. A primeira versao usava 62px, que davam 88px: a seta
+     * tomava um terco da largura do celular e deixava de parecer um ponteiro
+     * para virar um desenho.
+     */
+    width: 34px;
+    height: 34px;
+    margin-top: 10vh;
     flex: 0 0 auto;
-    border-top: 14px solid #f4c20d;
-    border-left: 14px solid #f4c20d;
-    border-top-left-radius: 8px;
+    border-top: 8px solid #f4c20d;
+    border-left: 8px solid #f4c20d;
+    border-top-left-radius: 4px;
     transform: rotate(45deg);
+    /*
+     * O halo amarelo. Duas sombras: uma curta e forte, que destaca a seta do
+     * conteudo escurecido, e uma larga e fraca, que faz o degrade suave em
+     * volta. `drop-shadow` segue o desenho das bordas — `box-shadow` seguiria
+     * o quadrado invisivel e acenderia um losango atras da seta.
+     */
+    filter:
+        drop-shadow(0 0 8px rgba(244, 194, 13, 0.85))
+        drop-shadow(0 0 26px rgba(244, 194, 13, 0.45));
 }
 
 /* No Android o aviso ocupa a largura e o "Permitir" fica a direita. */
-.ep-seta--direita .ep-seta__chevron { align-self: flex-end; margin-right: 14%; }
-
-/* No computador a janela nasce colada ao endereco, a esquerda. */
-.ep-seta--esquerda .ep-seta__chevron { align-self: flex-start; margin-left: 6%; }
+.ep-seta--celular .ep-seta__chevron { align-self: flex-end; margin-right: 14%; }
 
 .ep-seta__texto {
-    margin: 10vh 0 0;
-    max-width: 22em;
+    /*
+     * Desce mais que a seta e fica menor que antes: com 24px a frase ocupava
+     * a largura toda e quebrava em lugar ruim, roubando a atencao da seta —
+     * que e quem precisa ser seguida.
+     */
+    margin: 13vh 0 0;
+    max-width: 19em;
     color: #fff;
-    font-size: clamp(17px, 4.6vw, 24px);
+    font-size: clamp(15px, 4.1vw, 19px);
     font-weight: 500;
-    line-height: 1.45;
+    line-height: 1.5;
     text-align: center;
-    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.7);
 }
 
 .ep-seta__destaque {
@@ -756,4 +775,110 @@
 
 @media (prefers-reduced-motion: reduce) {
     .ep-seta { transition: none; }
+}
+
+
+/* ------------------------------------------------------------------------
+   Modal Seta no computador
+
+   Outra apresentacao do mesmo estilo, porque o alvo e outro: aqui o pedido
+   nao toma a tela, encolhe para um sino de 16px na barra de endereco. Um
+   cartao no canto com uma seta curva mirando o sino resolve; escurecer a
+   pagina inteira por causa de um icone seria trocar um exagero por outro.
+   ------------------------------------------------------------------------ */
+
+.ep-seta--desktop {
+    position: fixed;
+    top: 12px;
+    left: 14px;
+    z-index: 2147482000;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+.ep-seta__cartao {
+    position: relative;
+    width: 300px;
+    padding: 14px 16px 12px;
+    background: #fff;
+    color: #11131a;
+    border-radius: 10px;
+    box-shadow: 0 14px 44px rgba(16, 18, 26, 0.26), 0 2px 6px rgba(16, 18, 26, 0.12);
+}
+
+.ep-seta__topo {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.ep-seta__titulo {
+    flex: 1;
+    margin: 0;
+    color: #6d4aff;
+    font-size: 15px;
+    font-weight: 800;
+    line-height: 1.25;
+}
+
+.ep-seta__fechar {
+    flex: 0 0 auto;
+    width: 22px;
+    height: 22px;
+    margin: -4px -4px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: #6b7280;
+    font-size: 17px;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.ep-seta__fechar:hover { background: rgba(16, 18, 26, 0.07); color: #11131a; }
+
+.ep-seta__corpo {
+    margin: 0;
+    max-width: 17em;
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+/*
+   A curva sobe do texto ate o canto superior direito, onde o sino fica. Vive
+   dentro do cartao e transborda para cima: `overflow` nao pode ser cortado.
+*/
+.ep-seta__curva {
+    position: absolute;
+    top: 26px;
+    right: 14px;
+    width: 86px;
+    height: 64px;
+    pointer-events: none;
+}
+
+.ep-seta__curva-traco {
+    fill: none;
+    stroke: #6d4aff;
+    stroke-width: 4;
+    stroke-linecap: round;
+}
+
+.ep-seta__curva-ponta {
+    fill: none;
+    stroke: #6d4aff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ep-seta__nota {
+    margin: 14px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid rgba(16, 18, 26, 0.1);
+    color: #6b7280;
+    font-size: 10.5px;
+    line-height: 1.45;
 }

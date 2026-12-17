@@ -189,6 +189,16 @@ class Encontra_Push_Frontend {
 					'arrowButton' => __( 'Permitir', 'encontra-push' ),
 					'arrowAfter'  => __( ' na parte superior da tela', 'encontra-push' ),
 
+					/*
+					 * No computador o Modal Seta vira um cartao no canto, com
+					 * seta curva mirando o sino da barra de endereco. Alvo
+					 * diferente, recado diferente: la o botao se chama
+					 * "Permitir" e ocupa a largura; aqui e um icone de 16px.
+					 */
+					'arrowDeskTitle' => __( 'Vamos manter contato!', 'encontra-push' ),
+					'arrowDeskBody'  => __( 'Clique no sino para receber as nossas notificações', 'encontra-push' ),
+					'arrowDeskNote'  => __( 'Ao permitir, você receberá as novidades publicadas neste site. Pode cancelar quando quiser.', 'encontra-push' ),
+
 					'captureTitle' => __( 'Confirme no navegador', 'encontra-push' ),
 					'captureBody'  => __( 'Clique em "Permitir" no aviso do navegador, perto do endereço do site, para receber as notificações.', 'encontra-push' ),
 				),

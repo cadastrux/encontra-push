@@ -514,10 +514,26 @@
     function mostrarSetaGrande() {
         if (document.querySelector('.ep-seta')) return null;
 
+        /*
+         * Duas apresentacoes para o mesmo estilo, porque o alvo e diferente.
+         *
+         * celular  o aviso do Chrome ocupa a largura toda e some rapido. A
+         *          tela escurece e uma seta grande aponta para o "Permitir" —
+         *          nada mais na tela compete com ela.
+         * desktop  o pedido vira um sino pequeno na barra de endereco, que
+         *          passa despercebido. Escurecer a pagina inteira por causa de
+         *          um icone de 16px seria desproporcional; o que funciona e um
+         *          cartao no canto, com uma seta curva mirando o sino.
+         */
+        return isMobile() ? setaDeCelular() : cartaoDeDesktop();
+    }
+
+    /** Celular: tela escurecida com a seta grande apontando para cima. */
+    function setaDeCelular() {
         var textos = config.i18n || {};
 
         var root = document.createElement('div');
-        root.className = 'ep-seta' + (isMobile() ? ' ep-seta--direita' : ' ep-seta--esquerda');
+        root.className = 'ep-seta ep-seta--celular';
         root.setAttribute('role', 'dialog');
         root.setAttribute('aria-live', 'polite');
 
@@ -526,8 +542,8 @@
         seta.setAttribute('aria-hidden', 'true');
 
         /*
-         * A frase vem partida em três para que "Permitir" possa ser destacado
-         * sem montar HTML a partir de texto do site: cada pedaço entra como
+         * A frase vem partida em tres para que "Permitir" possa ser destacado
+         * sem montar HTML a partir de texto do site: cada pedaco entra como
          * textContent, e o do meio ganha a cor por classe.
          */
         var frase = document.createElement('p');
@@ -549,12 +565,102 @@
 
         root.appendChild(seta);
         root.appendChild(frase);
-        document.body.appendChild(root);
 
-        // Qualquer toque tira a tela escura: ninguem fica preso atras dela.
-        root.addEventListener('click', function () {
+        return publicarSeta(root, true);
+    }
+
+    /**
+     * Desktop: cartao no canto superior esquerdo, com seta curva para o sino.
+     *
+     * Sem escurecer a pagina. No computador o pedido do navegador nao toma a
+     * tela — ele encolhe para um icone na barra de endereco — e apagar o site
+     * inteiro para apontar um icone seria trocar um exagero por outro.
+     */
+    function cartaoDeDesktop() {
+        var textos = config.i18n || {};
+
+        var root = document.createElement('div');
+        root.className = 'ep-seta ep-seta--desktop';
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-live', 'polite');
+
+        var cartao = document.createElement('div');
+        cartao.className = 'ep-seta__cartao';
+
+        var topo = document.createElement('div');
+        topo.className = 'ep-seta__topo';
+
+        var titulo = document.createElement('p');
+        titulo.className = 'ep-seta__titulo';
+        titulo.textContent = textos.arrowDeskTitle || 'Vamos manter contato!';
+
+        var fechar = document.createElement('button');
+        fechar.type = 'button';
+        fechar.className = 'ep-seta__fechar';
+        fechar.setAttribute('aria-label', textos.close || 'Fechar');
+        fechar.textContent = '\u00D7';
+
+        topo.appendChild(titulo);
+        topo.appendChild(fechar);
+
+        var corpo = document.createElement('p');
+        corpo.className = 'ep-seta__corpo';
+        corpo.textContent = textos.arrowDeskBody || 'Clique no sino para receber as nossas notificações';
+
+        // Seta curva mirando o sino da barra de endereco, acima do cartao.
+        var curva = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        curva.setAttribute('class', 'ep-seta__curva');
+        curva.setAttribute('viewBox', '0 0 120 90');
+        curva.setAttribute('aria-hidden', 'true');
+
+        var traco = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        traco.setAttribute('d', 'M8 82 C 10 44, 42 14, 96 10');
+        traco.setAttribute('class', 'ep-seta__curva-traco');
+
+        var ponta = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        ponta.setAttribute('d', 'M80 2 L100 9 L82 22');
+        ponta.setAttribute('class', 'ep-seta__curva-ponta');
+
+        curva.appendChild(traco);
+        curva.appendChild(ponta);
+
+        var nota = document.createElement('p');
+        nota.className = 'ep-seta__nota';
+        nota.textContent = textos.arrowDeskNote
+            || 'Ao permitir, você receberá as novidades publicadas neste site. Pode cancelar quando quiser.';
+
+        cartao.appendChild(topo);
+        cartao.appendChild(corpo);
+        cartao.appendChild(curva);
+        cartao.appendChild(nota);
+        root.appendChild(cartao);
+
+        fechar.addEventListener('click', function () {
             fecharSeta(root);
         });
+
+        /*
+         * Sem fechar no clique da pagina: aqui o site continua legivel e
+         * utilizavel por baixo, e qualquer clique para rolar ou ler apagaria o
+         * recado antes de a pessoa achar o sino.
+         */
+        return publicarSeta(root, false);
+    }
+
+    /**
+     * Coloca o aviso na tela e combina as saidas.
+     *
+     * @param {boolean} fecharNoClique Na tela escurecida, sim: ninguem pode
+     *        ficar preso atras dela. No cartao de desktop, nao.
+     */
+    function publicarSeta(root, fecharNoClique) {
+        document.body.appendChild(root);
+
+        if (fecharNoClique) {
+            root.addEventListener('click', function () {
+                fecharSeta(root);
+            });
+        }
 
         requestAnimationFrame(function () {
             root.classList.add('ep-seta--visivel');
@@ -567,14 +673,16 @@
         return root;
     }
 
-    /**
-     * Fecha o aviso que estiver na tela, seja qual for.
-     *
-     * O cartão e a tela escura saem por caminhos diferentes — classes
-     * diferentes, animações diferentes. Sem este desvio, fechar um com o
-     * caminho do outro arrancaria o elemento sem transição; funcionaria, e
-     * pareceria um defeito de renderização.
-     */
+    function fecharSeta(root) {
+        if (!root || !root.parentNode) return;
+
+        root.classList.remove('ep-seta--visivel');
+
+        setTimeout(function () {
+            if (root.parentNode) root.parentNode.removeChild(root);
+        }, 220);
+    }
+
     function fecharAviso(root) {
         if (!root) return;
 
