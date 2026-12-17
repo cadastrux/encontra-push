@@ -525,7 +525,18 @@
          *          um icone de 16px seria desproporcional; o que funciona e um
          *          cartao no canto, com uma seta curva mirando o sino.
          */
-        return isMobile() ? setaDeCelular() : cartaoDeDesktop();
+        var celular = isMobile();
+
+        /*
+         * Diz qual variante foi desenhada. "Nao apareceu nada" foi a duvida
+         * mais cara desta funcao — e no desktop ela teve uma causa invisivel:
+         * o cartao ficava atras da janela do navegador, que e cromo e cobre a
+         * pagina. Com esta linha, o console separa "nao desenhou" de
+         * "desenhou e algo tapou".
+         */
+        log('Modal Seta: desenhando a versao de ' + (celular ? 'celular (tela escurecida)' : 'computador (cartao no canto)') + '.');
+
+        return celular ? setaDeCelular() : cartaoDeDesktop();
     }
 
     /** Celular: tela escurecida com a seta grande apontando para cima. */

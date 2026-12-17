@@ -789,8 +789,22 @@
 
 .ep-seta--desktop {
     position: fixed;
-    top: 12px;
-    left: 14px;
+    /*
+     * Abaixo do dialogo do navegador, nao em cima dele.
+     *
+     * A primeira versao punha o cartao em top:12px/left:14px, colado ao
+     * endereco — e e exatamente ali que o Chrome desenha a janela de
+     * permissao. Como ela e cromo do navegador, fica ACIMA de qualquer coisa
+     * que a pagina desenhe: o cartao existia no DOM, estava visivel para o
+     * CSS, e o visitante nao via nada.
+     *
+     * 196px passa folgado pela janela do Chrome (~150px de altura) e ainda
+     * deixa o cartao no alto, logo abaixo dela, com a seta subindo na direcao
+     * dos botoes. Se um navegador desenhar mais alto, o cartao desce junto da
+     * leitura — nunca some atras.
+     */
+    top: 196px;
+    left: 18px;
     z-index: 2147482000;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
@@ -850,12 +864,16 @@
    A curva sobe do texto ate o canto superior direito, onde o sino fica. Vive
    dentro do cartao e transborda para cima: `overflow` nao pode ser cortado.
 */
+/*
+   A curva sai do alto do cartao e sobe para FORA dele, na direcao dos botoes
+   da janela do navegador. `top` negativo de proposito: o cartao nao recorta.
+*/
 .ep-seta__curva {
     position: absolute;
-    top: 26px;
-    right: 14px;
-    width: 86px;
-    height: 64px;
+    top: -58px;
+    left: 24px;
+    width: 92px;
+    height: 70px;
     pointer-events: none;
 }
 
