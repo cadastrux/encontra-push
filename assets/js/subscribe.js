@@ -605,6 +605,26 @@
         titulo.className = 'ep-seta__titulo';
         titulo.textContent = textos.arrowDeskTitle || 'Vamos manter contato!';
 
+        /*
+         * Sino e estrela: as mesmas figuras que o Chrome desenha na barra de
+         * endereco quando ha um pedido pendente. Repeti-las aqui e o que liga
+         * o cartao ao icone la em cima — a seta sozinha aponta para um lugar,
+         * estas dizem o que procurar quando se chega nele.
+         */
+        var icones = document.createElement('span');
+        icones.className = 'ep-seta__icones';
+        icones.setAttribute('aria-hidden', 'true');
+
+        var sino = document.createElement('span');
+        sino.className = 'ep-seta__sino';
+
+        var estrela = document.createElement('span');
+        estrela.className = 'ep-seta__estrela';
+        estrela.textContent = '\u2606';
+
+        icones.appendChild(sino);
+        icones.appendChild(estrela);
+
         var fechar = document.createElement('button');
         fechar.type = 'button';
         fechar.className = 'ep-seta__fechar';
@@ -612,6 +632,7 @@
         fechar.textContent = '\u00D7';
 
         topo.appendChild(titulo);
+        topo.appendChild(icones);
         topo.appendChild(fechar);
 
         var corpo = document.createElement('p');

@@ -591,8 +591,19 @@
    ------------------------------------------------------------------------ */
 
 .ep-hint {
-    top: 12px;
-    left: 12px;
+    /*
+     * ABAIXO do aviso do navegador, nunca colado ao endereco.
+     *
+     * Em top:12px o cartao nascia exatamente onde o Chrome desenha a janela de
+     * permissao. Como ela e cromo do navegador, fica acima de tudo que a
+     * pagina desenha: o cartao existia, estava visivel para o CSS, e so a
+     * borda esquerda escapava por tras do dialogo.
+     *
+     * 190px passa folgado pela janela (~150px) e mantem o cartao logo abaixo
+     * dela, que e onde a seta para cima faz sentido.
+     */
+    top: 190px;
+    left: 16px;
     right: auto;
     max-width: 340px;
     align-items: flex-start;
@@ -600,43 +611,50 @@
 }
 
 /* Seta apontando para a barra de endereco, acima da area da pagina. */
+/*
+   A seta ganhou corpo e cor propria. Antes era um risco fino em `currentColor`
+   — some contra o texto. Agora e um distintivo quadrado com a seta branca
+   dentro, que e o que o visitante segue com o olho ate o aviso do navegador.
+*/
 .ep-hint__arrow {
     position: relative;
     flex: 0 0 auto;
-    width: 18px;
-    height: 18px;
-    margin-top: 2px;
+    width: 34px;
+    height: 34px;
+    margin-top: 1px;
+    border-radius: 9px;
+    background: #6d4aff;
+    box-shadow: 0 4px 14px rgba(109, 74, 255, 0.38);
 }
 
 .ep-hint__arrow::before,
 .ep-hint__arrow::after {
     content: "";
     position: absolute;
-    background: currentColor;
-    opacity: 0.75;
+    background: #fff;
 }
 
 /* Haste. */
 .ep-hint__arrow::before {
-    left: 8px;
-    top: 3px;
-    width: 2px;
-    height: 14px;
-    border-radius: 1px;
+    left: 16px;
+    top: 9px;
+    width: 3px;
+    height: 17px;
+    border-radius: 2px;
 }
 
 /* Ponta: meio quadrado girado, que vira um "V" invertido no topo da haste. */
 .ep-hint__arrow::after {
-    left: 4px;
-    top: 3px;
-    width: 10px;
-    height: 10px;
-    border-top: 2px solid currentColor;
-    border-left: 2px solid currentColor;
+    left: 11px;
+    top: 9px;
+    width: 13px;
+    height: 13px;
+    border-top: 3px solid #fff;
+    border-left: 3px solid #fff;
     background: none;
     transform: rotate(45deg);
     transform-origin: center;
-    border-radius: 1px;
+    border-radius: 2px;
 }
 
 .ep-hint__close {
@@ -670,6 +688,12 @@
 */
 @media (max-width: 600px) {
     .ep-hint {
+        /*
+         * No Android a barra de permissao fica logo abaixo do endereco e e
+         * mais baixa que a janela do desktop — 118px a limpa sem jogar o
+         * cartao para o meio da pagina.
+         */
+        top: 118px;
         left: 12px;
         right: 12px;
         max-width: none;
@@ -900,3 +924,54 @@
     font-size: 10.5px;
     line-height: 1.45;
 }
+
+/* Sino e estrela do cartao de desktop: o mesmo par que o Chrome mostra na
+   barra de endereco quando ha pedido pendente. A seta diz ONDE; estes dizem
+   O QUE procurar quando se chega la. */
+.ep-seta__icones {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 1px;
+    color: #9aa0ac;
+    font-size: 15px;
+    line-height: 1;
+}
+
+/* Sino riscado, desenhado em CSS para nao depender de fonte de icones. */
+.ep-seta__sino {
+    position: relative;
+    width: 14px;
+    height: 15px;
+    border: 2px solid currentColor;
+    border-bottom: 0;
+    border-radius: 7px 7px 0 0;
+}
+
+.ep-seta__sino::before {
+    content: "";
+    position: absolute;
+    left: -3px;
+    bottom: -2px;
+    width: 18px;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+}
+
+/* O risco do "bloqueado", na diagonal. */
+.ep-seta__sino::after {
+    content: "";
+    position: absolute;
+    left: -2px;
+    top: -2px;
+    width: 2px;
+    height: 21px;
+    background: currentColor;
+    transform: rotate(-42deg);
+    transform-origin: top left;
+    border-radius: 1px;
+}
+
+.ep-seta__estrela { font-size: 16px; }
