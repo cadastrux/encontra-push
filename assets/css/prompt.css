@@ -712,6 +712,17 @@
    se os dois existirem por engano, o convite continue clicavel por cima.
    ------------------------------------------------------------------------ */
 
+/*
+ * A base vem antes de toda variante e de toda classe de estado.
+ *
+ * `.ep-seta`, `.ep-seta--celular` e `.ep-seta--visivel` tem a MESMA
+ * especificidade — uma classe cada —, entao no empate vence a ultima do
+ * arquivo. Com a base depois, o `opacity: 0` dela sobrescrevia o `opacity: 1`
+ * do estado visivel: o aviso era criado, posicionado, recebia a classe certa
+ * e nascia transparente. Nada no DOM, no console ou no lint denuncia isso.
+ */
+.ep-seta { opacity: 0; transition: opacity 0.22s ease; }
+
 .ep-seta--celular {
     position: fixed;
     inset: 0;
@@ -730,8 +741,6 @@
 }
 
 .ep-seta--visivel { opacity: 1; }
-
-.ep-seta { opacity: 0; transition: opacity 0.22s ease; }
 
 /*
    A seta encosta no alto, apontando para fora da pagina — para o aviso do
