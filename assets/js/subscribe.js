@@ -1265,9 +1265,24 @@
          * esperar por um clique e nao ter nada acontecendo na tela sao
          * indistinguiveis de fora.
          */
+        /*
+         * O rotulo sai de um mapa, e nao de um ternario.
+         *
+         * O ternario so conhecia `native` e "o resto" — escrito quando so
+         * existiam dois estilos. Com `capture` e `arrow` ele passou a anunciar
+         * "pre-prompt do site" para os dois, enquanto a linha seguinte dizia
+         * "estilo direto". Duas linhas do mesmo console se contradizendo e
+         * pior que log nenhum: manda investigar o lugar errado.
+         */
+        var rotulos = {
+            custom: 'pre-prompt do site',
+            native: 'direto do navegador',
+            capture: 'direto com modal de captura',
+            arrow: 'Modal Seta'
+        };
+
         log('gatilho armado: ' + (prompt.mode || 'delay')
-            + ', estilo ' + (prompt.style === 'native' ? 'direto do navegador' : 'pre-prompt do site')
-            + '.');
+            + ', estilo ' + (rotulos[prompt.style] || rotulos.custom) + '.');
     }
 
     /*
