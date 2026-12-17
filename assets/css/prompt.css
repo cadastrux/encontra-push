@@ -711,43 +711,32 @@
    A seta encosta no alto, apontando para fora da pagina — para o aviso do
    navegador, que a pagina nao pode desenhar nem alcancar.
 */
+/*
+   Chevron apontando para cima: um quadrado com DUAS bordas, girado 45 graus.
+
+   A primeira versao usava duas hastes giradas em torno do proprio topo, e
+   desenhava um X. O motivo: no CSS o giro positivo e horario, entao a haste
+   da esquerda (-38deg) jogava a base para a DIREITA e a da direita (+38deg)
+   jogava para a ESQUERDA — elas se cruzavam no meio em vez de se encontrarem
+   no topo. Duas barras soltas tem quatro jeitos de errar o angulo; o quadrado
+   girado tem um so, e e o mesmo truque que o aviso pequeno desta folha ja usa.
+*/
 .ep-seta__chevron {
-    position: relative;
-    width: 96px;
-    height: 56px;
+    width: 62px;
+    height: 62px;
     margin-top: 8vh;
     flex: 0 0 auto;
-}
-
-/* Duas hastes girando formam o "V" invertido do print. */
-.ep-seta__chevron::before,
-.ep-seta__chevron::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    width: 12px;
-    height: 58px;
-    background: #f4c20d;
-    border-radius: 6px;
-}
-
-.ep-seta__chevron::before {
-    left: 26px;
-    transform: rotate(-38deg);
-    transform-origin: top center;
-}
-
-.ep-seta__chevron::after {
-    right: 26px;
-    transform: rotate(38deg);
-    transform-origin: top center;
+    border-top: 14px solid #f4c20d;
+    border-left: 14px solid #f4c20d;
+    border-top-left-radius: 8px;
+    transform: rotate(45deg);
 }
 
 /* No Android o aviso ocupa a largura e o "Permitir" fica a direita. */
-.ep-seta--direita .ep-seta__chevron { align-self: flex-end; margin-right: 10%; }
+.ep-seta--direita .ep-seta__chevron { align-self: flex-end; margin-right: 14%; }
 
 /* No computador a janela nasce colada ao endereco, a esquerda. */
-.ep-seta--esquerda .ep-seta__chevron { align-self: flex-start; margin-left: 4%; }
+.ep-seta--esquerda .ep-seta__chevron { align-self: flex-start; margin-left: 6%; }
 
 .ep-seta__texto {
     margin: 10vh 0 0;
