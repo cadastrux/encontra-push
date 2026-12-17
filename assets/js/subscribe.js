@@ -494,6 +494,110 @@
     }
 
     /**
+     * Modal Seta: a tela escurece e uma seta grande aponta para o "Permitir".
+     *
+     * Vai mais longe que o modal de captura, e de propósito. O cartão pequeno
+     * convive com a página; este escurece tudo, deixando na tela só a seta e a
+     * frase. Serve a quem precisa de conversão alta e aceita o custo: por um
+     * instante o visitante não consegue ler o site.
+     *
+     * Por isso ele sai sozinho de três formas — quando a pessoa responde ao
+     * navegador, quando toca em qualquer lugar e quando o tempo acaba. Uma
+     * tela escura presa seria pior que não pedir nada.
+     *
+     * Onde a seta fica muda com o aparelho, porque o botão nasce em lugares
+     * opostos: no Android o aviso ocupa a largura toda e o "Permitir" fica à
+     * DIREITA; no computador a janela nasce colada ao endereço, à ESQUERDA.
+     * Uma seta apontando para o lado errado é pior que seta nenhuma — manda a
+     * pessoa procurar onde não tem nada.
+     */
+    function mostrarSetaGrande() {
+        if (document.querySelector('.ep-seta')) return null;
+
+        var textos = config.i18n || {};
+
+        var root = document.createElement('div');
+        root.className = 'ep-seta' + (isMobile() ? ' ep-seta--direita' : ' ep-seta--esquerda');
+        root.setAttribute('role', 'dialog');
+        root.setAttribute('aria-live', 'polite');
+
+        var seta = document.createElement('span');
+        seta.className = 'ep-seta__chevron';
+        seta.setAttribute('aria-hidden', 'true');
+
+        /*
+         * A frase vem partida em três para que "Permitir" possa ser destacado
+         * sem montar HTML a partir de texto do site: cada pedaço entra como
+         * textContent, e o do meio ganha a cor por classe.
+         */
+        var frase = document.createElement('p');
+        frase.className = 'ep-seta__texto';
+
+        var antes = document.createElement('span');
+        antes.textContent = textos.arrowBefore || 'Para autorizar, clique em ';
+
+        var destaque = document.createElement('strong');
+        destaque.className = 'ep-seta__destaque';
+        destaque.textContent = '\u201C' + (textos.arrowButton || 'Permitir') + '\u201D';
+
+        var depois = document.createElement('span');
+        depois.textContent = textos.arrowAfter || ' na parte superior da tela';
+
+        frase.appendChild(antes);
+        frase.appendChild(destaque);
+        frase.appendChild(depois);
+
+        root.appendChild(seta);
+        root.appendChild(frase);
+        document.body.appendChild(root);
+
+        // Qualquer toque tira a tela escura: ninguem fica preso atras dela.
+        root.addEventListener('click', function () {
+            fecharSeta(root);
+        });
+
+        requestAnimationFrame(function () {
+            root.classList.add('ep-seta--visivel');
+        });
+
+        setTimeout(function () {
+            fecharSeta(root);
+        }, 15000);
+
+        return root;
+    }
+
+    /**
+     * Fecha o aviso que estiver na tela, seja qual for.
+     *
+     * O cartão e a tela escura saem por caminhos diferentes — classes
+     * diferentes, animações diferentes. Sem este desvio, fechar um com o
+     * caminho do outro arrancaria o elemento sem transição; funcionaria, e
+     * pareceria um defeito de renderização.
+     */
+    function fecharAviso(root) {
+        if (!root) return;
+
+        if (root.classList.contains('ep-seta')) {
+            fecharSeta(root);
+
+            return;
+        }
+
+        fecharDica(root);
+    }
+
+    function fecharSeta(root) {
+        if (!root || !root.parentNode) return;
+
+        root.classList.remove('ep-seta--visivel');
+
+        setTimeout(function () {
+            if (root.parentNode) root.parentNode.removeChild(root);
+        }, 220);
+    }
+
+    /**
      * O cartão com a seta apontando para cima, para o aviso do navegador.
      *
      * A seta aponta para fora da página de propósito. Uma página não pode
@@ -1056,12 +1160,14 @@
          *
          *   custom   o clique é no botão do nosso pré-prompt;
          *   native   o clique é o próximo que o visitante der na página;
-         *   capture  idem, e um cartão aponta para o aviso do navegador.
+         *   capture  idem, e um cartão aponta para o aviso do navegador;
+         *   arrow    idem, e a tela escurece com uma seta grande apontando
+         *            para o botão "Permitir" do navegador.
          */
         var style = promptConfig().style;
 
-        if (style === 'native' || style === 'capture') {
-            aguardarGesto(style === 'capture');
+        if (style === 'native' || style === 'capture' || style === 'arrow') {
+            aguardarGesto(style);
 
             return;
         }
@@ -1082,10 +1188,11 @@
      * quem interage — e por isso o padrão continua sendo o pré-prompt.
      */
     /**
-     * @param {boolean} [comCaptura] Mostrar o cartão com a seta junto do
-     *        pedido nativo, apontando para o "Permitir" do navegador.
+     * @param {string} [estilo] `capture` mostra o cartão pequeno junto do
+     *        pedido; `arrow` escurece a tela com a seta grande; qualquer outro
+     *        valor abre só o pedido do navegador.
      */
-    function aguardarGesto(comCaptura) {
+    function aguardarGesto(estilo) {
         /*
          * Nem todo evento de entrada serve: o navegador só considera "gesto do
          * usuário" uma lista fechada, e ela trata mouse e toque de formas
@@ -1146,9 +1253,20 @@
              * abrir: aparecer depois dela seria chegar atrasado na única
              * fração de segundo em que o visitante decide se olha ou ignora.
              */
-            var cartao = comCaptura ? mostrarCapturaDoNativo() : null;
+            var cartao = null;
 
-            var pedido = requestPermission({ dica: ! comCaptura });
+            if (estilo === 'capture') {
+                cartao = mostrarCapturaDoNativo();
+            } else if (estilo === 'arrow') {
+                cartao = mostrarSetaGrande();
+            }
+
+            /*
+             * A dica de "pedido escondido" so faz sentido quando nao ha nada
+             * nosso na tela. Com cartao ou com a seta, ela seria um segundo
+             * recado dizendo outra coisa ao mesmo tempo.
+             */
+            var pedido = requestPermission({ dica: cartao === null });
 
             /*
              * Respondeu ao navegador: o cartão perdeu a função. Deixá-lo até
@@ -1157,7 +1275,7 @@
              */
             if (cartao && pedido && typeof pedido.then === 'function') {
                 pedido.then(function () {
-                    fecharDica(cartao);
+                    fecharAviso(cartao);
                 });
             }
         }

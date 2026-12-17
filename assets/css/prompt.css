@@ -676,3 +676,95 @@
         width: auto;
     }
 }
+
+/* ------------------------------------------------------------------------
+   Modal Seta (secao 19.6)
+
+   A tela escurece e uma seta grande aponta para o botao "Permitir" do
+   navegador. Mais agressivo que o cartao de captura de proposito: por um
+   instante o visitante nao consegue ler o site.
+
+   O z-index fica abaixo do limite inteiro usado pelo pre-prompt para que,
+   se os dois existirem por engano, o convite continue clicavel por cima.
+   ------------------------------------------------------------------------ */
+
+.ep-seta {
+    position: fixed;
+    inset: 0;
+    z-index: 2147482000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 24px;
+    background: rgba(0, 0, 0, 0.72);
+    /* Nao embaca o conteudo: so escurece. Blur custa caro em celular fraco. */
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    cursor: pointer;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.ep-seta--visivel { opacity: 1; }
+
+/*
+   A seta encosta no alto, apontando para fora da pagina — para o aviso do
+   navegador, que a pagina nao pode desenhar nem alcancar.
+*/
+.ep-seta__chevron {
+    position: relative;
+    width: 96px;
+    height: 56px;
+    margin-top: 8vh;
+    flex: 0 0 auto;
+}
+
+/* Duas hastes girando formam o "V" invertido do print. */
+.ep-seta__chevron::before,
+.ep-seta__chevron::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: 12px;
+    height: 58px;
+    background: #f4c20d;
+    border-radius: 6px;
+}
+
+.ep-seta__chevron::before {
+    left: 26px;
+    transform: rotate(-38deg);
+    transform-origin: top center;
+}
+
+.ep-seta__chevron::after {
+    right: 26px;
+    transform: rotate(38deg);
+    transform-origin: top center;
+}
+
+/* No Android o aviso ocupa a largura e o "Permitir" fica a direita. */
+.ep-seta--direita .ep-seta__chevron { align-self: flex-end; margin-right: 10%; }
+
+/* No computador a janela nasce colada ao endereco, a esquerda. */
+.ep-seta--esquerda .ep-seta__chevron { align-self: flex-start; margin-left: 4%; }
+
+.ep-seta__texto {
+    margin: 10vh 0 0;
+    max-width: 22em;
+    color: #fff;
+    font-size: clamp(17px, 4.6vw, 24px);
+    font-weight: 500;
+    line-height: 1.45;
+    text-align: center;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.55);
+}
+
+.ep-seta__destaque {
+    color: #f4c20d;
+    font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ep-seta { transition: none; }
+}

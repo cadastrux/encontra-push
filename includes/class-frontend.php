@@ -176,6 +176,19 @@ class Encontra_Push_Frontend {
 					 * NAO abriu: aquela manda procurar o icone; esta aponta
 					 * para a janela que esta na tela agora.
 					 */
+					/*
+					 * Secao 19.6 — Modal Seta.
+					 *
+					 * A frase vai partida em tres porque "Permitir" aparece
+					 * destacado em amarelo. Montar isso com HTML dentro de uma
+					 * string traduzivel abriria a porta para um tradutor (ou um
+					 * site) injetar marcacao; em tres pedacos, cada um entra
+					 * como texto puro e so a cor muda.
+					 */
+					'arrowBefore' => __( 'Para autorizar, clique em ', 'encontra-push' ),
+					'arrowButton' => __( 'Permitir', 'encontra-push' ),
+					'arrowAfter'  => __( ' na parte superior da tela', 'encontra-push' ),
+
 					'captureTitle' => __( 'Confirme no navegador', 'encontra-push' ),
 					'captureBody'  => __( 'Clique em "Permitir" no aviso do navegador, perto do endereço do site, para receber as notificações.', 'encontra-push' ),
 				),
