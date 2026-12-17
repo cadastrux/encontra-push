@@ -122,3 +122,91 @@
 .ep-badge--warn { background: #fcf9e8; color: #996800; }
 .ep-badge--error { background: #fcf0f1; color: #b32d2e; }
 .ep-badge--muted { background: #f0f0f1; color: #646970; }
+
+/* ------------------------------------------------------------------------
+   Previa por estilo de solicitacao (secao 55)
+
+   Um bloco por estilo. Antes a previa desenhava sempre o pre-prompt, e quem
+   escolhia "Direto" ou "Modal Seta" via a tela repetir o mesmo cartao — e
+   concluia que o campo nao fazia nada.
+   ------------------------------------------------------------------------ */
+
+.ep-preview__vazio {
+    padding: 14px;
+    background: #fff;
+    border: 1px dashed #c3c4c7;
+    border-radius: 8px;
+    color: #646970;
+    font-size: 13px;
+}
+
+.ep-preview__vazio p { margin: 0 0 6px; }
+.ep-preview__vazio p:last-child { margin-bottom: 0; }
+.ep-preview__vazio strong { color: #1d2327; }
+
+/* Cartao de desktop do Modal Seta, em miniatura. */
+.ep-seta-demo__cartao {
+    width: 240px;
+    padding: 12px 14px 10px;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 6px 20px rgba(16, 18, 26, 0.16);
+}
+
+.ep-seta-demo__titulo {
+    margin: 0 0 8px;
+    color: #6d4aff;
+    font-size: 13.5px;
+    font-weight: 800;
+}
+
+.ep-seta-demo__corpo {
+    margin: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #11131a;
+}
+
+.ep-seta-demo__nota {
+    margin: 10px 0 0;
+    padding-top: 8px;
+    border-top: 1px solid rgba(16, 18, 26, 0.1);
+    color: #646970;
+    font-size: 10px;
+}
+
+/* Tela escurecida do celular, em miniatura. */
+.ep-seta-demo--escura {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 18px 14px 22px;
+    background: rgba(0, 0, 0, 0.72);
+    border-radius: 8px;
+}
+
+/*
+   Mesmo desenho da seta de verdade: quadrado com duas bordas, girado 45
+   graus. Duas hastes soltas tem quatro jeitos de errar o angulo — foi assim
+   que a primeira versao desenhou um X em vez de uma seta.
+*/
+.ep-seta-demo__chevron {
+    width: 22px;
+    height: 22px;
+    border-top: 6px solid #f4c20d;
+    border-left: 6px solid #f4c20d;
+    border-top-left-radius: 3px;
+    transform: rotate(45deg);
+    filter: drop-shadow(0 0 6px rgba(244, 194, 13, 0.8));
+}
+
+.ep-seta-demo__frase {
+    margin: 26px 0 0;
+    max-width: 17em;
+    color: #fff;
+    font-size: 12.5px;
+    line-height: 1.45;
+    text-align: center;
+}
+
+.ep-seta-demo__frase strong { color: #f4c20d; }

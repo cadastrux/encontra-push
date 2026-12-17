@@ -47,7 +47,7 @@ defined( 'ABSPATH' ) || exit;
 			<label for="ep-style-<?php echo esc_attr( $ep_id ); ?>"><?php esc_html_e( 'Como pedir a permissão', 'encontra-push' ); ?></label>
 		</th>
 		<td>
-			<select id="ep-style-<?php echo esc_attr( $ep_id ); ?>" name="<?php echo esc_attr( $ep_prefix ); ?>[style]">
+			<select id="ep-style-<?php echo esc_attr( $ep_id ); ?>" name="<?php echo esc_attr( $ep_prefix ); ?>[style]" data-ep-preview="style">
 				<option value="custom" <?php selected( $ep_p['style'] ?? 'custom', 'custom' ); ?>>
 					<?php esc_html_e( 'Pré-prompt do site, depois o navegador', 'encontra-push' ); ?>
 				</option>

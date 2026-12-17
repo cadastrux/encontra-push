@@ -290,7 +290,10 @@
         // Remove as ligacoes da aba anterior, senao os dois conjuntos passam a
         // escrever no mesmo lugar e vence quem digitou por ultimo.
         previewBindings.forEach(function (item) {
-            item.input.removeEventListener('input', item.update);
+            // `evento` existe porque o select de estilo escuta 'change', e nao
+            // 'input': soltar pelo nome errado deixaria o ouvinte da aba
+            // anterior vivo, e duas abas passariam a mandar na mesma previa.
+            item.input.removeEventListener(item.evento || 'input', item.update);
         });
 
         previewBindings = [];
@@ -314,6 +317,37 @@
                 previewBindings.push({ input: input, update: update });
                 update();
             });
+
+        /*
+         * O estilo tambem e por aparelho, e a previa precisa segui-lo.
+         *
+         * Antes ela mostrava o pre-prompt sempre, mesmo com "Direto" ou
+         * "Modal Seta" escolhidos — e quem configurava via a tela repetir o
+         * mesmo desenho e concluia que a opcao nao fazia nada. O pior tipo de
+         * erro de interface: nada quebra, e a pessoa para de confiar no campo.
+         */
+        var estilo = panel.querySelector('[data-ep-preview="style"]');
+
+        if (!estilo) return;
+
+        var trocar = function () {
+            /*
+             * `arrow` tem duas caras, e qual delas vale depende do aparelho da
+             * ABA — nao do aparelho de quem esta configurando. Quem edita a aba
+             * Celular no computador precisa ver a tela escurecida.
+             */
+            var alvo = estilo.value === 'arrow'
+                ? (device === 'mobile' ? 'arrow-mobile' : 'arrow-desktop')
+                : estilo.value;
+
+            document.querySelectorAll('[data-preview-style]').forEach(function (bloco) {
+                bloco.hidden = bloco.getAttribute('data-preview-style') !== alvo;
+            });
+        };
+
+        estilo.addEventListener('change', trocar);
+        previewBindings.push({ input: estilo, update: trocar, evento: 'change' });
+        trocar();
     }
 
     if (deviceTabs.length) {

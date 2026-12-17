@@ -93,20 +93,75 @@ $ep_mobile = array_merge( $prompt, (array) ( $prompt['mobile_settings'] ?? array
 				<h2><?php esc_html_e( 'Prévia', 'encontra-push' ); ?></h2>
 
 				<div class="ep-preview">
-					<div class="ep-notif">
-						<span aria-hidden="true" style="font-size: 22px;">&#128276;</span>
-						<div>
-							<p class="ep-notif__title" data-preview-title><?php echo esc_html( $prompt['title'] ); ?></p>
-							<p class="ep-notif__body" data-preview-body><?php echo esc_html( $prompt['body'] ); ?></p>
-							<p style="margin: 12px 0 0; text-align: right;">
-								<span class="button" data-preview-decline><?php echo esc_html( $prompt['decline_label'] ); ?></span>
-								<span class="button button-primary" data-preview-accept><?php echo esc_html( $prompt['accept_label'] ); ?></span>
-							</p>
+					<?php
+					/*
+					 * Um bloco por estilo de solicitacao. A previa mostrava
+					 * sempre o pre-prompt, inclusive com "Direto" ou "Modal
+					 * Seta" escolhidos — e quem configurava concluia que a
+					 * opcao nao tinha efeito.
+					 *
+					 * Qual aparece e decidido no admin.js, pelo valor do
+					 * select da ABA ABERTA: o estilo e por aparelho, como os
+					 * textos.
+					 */
+					?>
+					<div data-preview-style="custom">
+						<div class="ep-notif">
+							<span aria-hidden="true" style="font-size: 22px;">&#128276;</span>
+							<div>
+								<p class="ep-notif__title" data-preview-title><?php echo esc_html( $prompt['title'] ); ?></p>
+								<p class="ep-notif__body" data-preview-body><?php echo esc_html( $prompt['body'] ); ?></p>
+								<p style="margin: 12px 0 0; text-align: right;">
+									<span class="button" data-preview-decline><?php echo esc_html( $prompt['decline_label'] ); ?></span>
+									<span class="button button-primary" data-preview-accept><?php echo esc_html( $prompt['accept_label'] ); ?></span>
+								</p>
+							</div>
 						</div>
 					</div>
 
+					<div data-preview-style="native" hidden>
+						<div class="ep-preview__vazio">
+							<p><strong><?php esc_html_e( 'O site não desenha nada.', 'encontra-push' ); ?></strong></p>
+							<p><?php esc_html_e( 'Quem aparece é a janela do próprio navegador, no alto da tela, e ela não pode ser previsualizada aqui — cada navegador desenha a sua. O plugin apenas espera o próximo gesto do visitante e a abre.', 'encontra-push' ); ?></p>
+						</div>
+					</div>
+
+					<div data-preview-style="capture" hidden>
+						<div class="ep-notif">
+							<span aria-hidden="true" style="font-size: 20px;">&#11014;&#65039;</span>
+							<div>
+								<p class="ep-notif__title"><?php esc_html_e( 'Confirme no navegador', 'encontra-push' ); ?></p>
+								<p class="ep-notif__body"><?php esc_html_e( 'Clique em "Permitir" no aviso do navegador, perto do endereço do site, para receber as notificações.', 'encontra-push' ); ?></p>
+							</div>
+						</div>
+						<p class="ep-preview__note"><?php esc_html_e( 'Este cartão acompanha a janela do navegador, no alto da tela.', 'encontra-push' ); ?></p>
+					</div>
+
+					<div data-preview-style="arrow-desktop" hidden>
+						<div class="ep-seta-demo">
+							<div class="ep-seta-demo__cartao">
+								<p class="ep-seta-demo__titulo"><?php esc_html_e( 'Vamos manter contato!', 'encontra-push' ); ?></p>
+								<p class="ep-seta-demo__corpo"><?php esc_html_e( 'Clique no sino para receber as nossas notificações', 'encontra-push' ); ?></p>
+								<p class="ep-seta-demo__nota"><?php esc_html_e( 'Ao permitir, você receberá as novidades publicadas neste site.', 'encontra-push' ); ?></p>
+							</div>
+						</div>
+						<p class="ep-preview__note"><?php esc_html_e( 'No computador: cartão no canto, com seta curva apontando para a janela do navegador. A página continua legível.', 'encontra-push' ); ?></p>
+					</div>
+
+					<div data-preview-style="arrow-mobile" hidden>
+						<div class="ep-seta-demo ep-seta-demo--escura">
+							<span class="ep-seta-demo__chevron" aria-hidden="true"></span>
+							<p class="ep-seta-demo__frase">
+								<?php esc_html_e( 'Para autorizar, clique em', 'encontra-push' ); ?>
+								<strong>&#8220;<?php esc_html_e( 'Permitir', 'encontra-push' ); ?>&#8221;</strong>
+								<?php esc_html_e( 'na parte superior da tela', 'encontra-push' ); ?>
+							</p>
+						</div>
+						<p class="ep-preview__note"><?php esc_html_e( 'No celular: a tela escurece e a seta aponta para o botão do navegador.', 'encontra-push' ); ?></p>
+					</div>
+
 					<p class="ep-preview__note">
-						<?php esc_html_e( 'A prévia acompanha a aba aberta. Ela mostra o pré-prompt do site, não a notificação do sistema — essa é desenhada pelo sistema operacional.', 'encontra-push' ); ?>
+						<?php esc_html_e( 'A prévia acompanha a aba aberta e o estilo escolhido. Ela mostra o que o SITE desenha, nunca a janela do navegador nem a notificação do sistema — essas são desenhadas por eles.', 'encontra-push' ); ?>
 					</p>
 				</div>
 			</div>
